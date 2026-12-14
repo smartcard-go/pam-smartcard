@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Install PAM development headers
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libpam0g-dev
+      - name: Run pure-Go, race, and C PAM E2E tests
+        run: make test
+      - name: Cross-platform vet
+        run: make vet
+      - name: Build PAM module, daemon, and CLI
+        run: make build
+
+  test-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Run pure-Go, race, and macOS OpenPAM E2E tests
+        run: make test
+      - name: Build PAM module, daemon, and CLI
+        run: make build
