@@ -1,0 +1,28 @@
+[Unit]
+Description=Hardened FIDO2 & PIV Smartcard PAM Authentication Daemon
+Documentation=https://github.com/smartcard-go/pam-smartcard
+After=pcscd.service
+Wants=pcscd.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/pam-smartcardd --config /etc/pam-smartcard/config.yaml
+RuntimeDirectory=pam-smartcard
+RuntimeDirectoryMode=0700
+Restart=on-failure
+RestartSec=2s
+
+# Defense-in-depth systemd sandboxing
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/etc/pam-smartcard/users /run/pam-smartcard
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
